@@ -45,7 +45,9 @@
    falling somewhere, not a halo around the frame. */
 .spill {
   position: absolute;
-  right: -8%;
+  /* Flush until there is margin to spill into: any overhang on a phone or
+     tablet makes the whole page scroll sideways. */
+  right: 0;
   bottom: 12%;
   width: 84%;
   height: 34%;

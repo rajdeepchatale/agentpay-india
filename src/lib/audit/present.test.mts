@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { toneFor, labelFor, summarise, formatClock, groupByTurn } from "./present.ts";
+import { toneFor, titleFor, labelFor, summarise, formatClock, groupByTurn } from "./present.ts";
 import type { AuditEntry } from "@/types";
 
 const entry = (over: Partial<AuditEntry> = {}): AuditEntry => ({
@@ -44,6 +44,25 @@ describe("toneFor — colour carries meaning, so it must be exact", () => {
   test("blocked beats the action — a blocked order is never green", () => {
     const v = toneFor(entry({ action: "create_order", guardrail_status: "blocked" }));
     assert.notEqual(v, "success");
+  });
+});
+
+describe("payment rows — written by the webhook into the buyer's trail", () => {
+  const pay = (status: string) =>
+    entry({ action: "create_order", guardrail_status: "n/a", output: { status } });
+
+  test("a paid order is named as a payment", () => {
+    assert.equal(titleFor(pay("paid")), "Payment received");
+    assert.equal(toneFor(pay("paid")), "success");
+  });
+
+  test("a failed payment is never green", () => {
+    assert.equal(titleFor(pay("failed")), "Payment failed");
+    assert.equal(toneFor(pay("failed")), "warning");
+  });
+
+  test("an ordinary order keeps its label", () => {
+    assert.equal(titleFor(entry({ action: "create_order" })), "Order created");
   });
 });
 

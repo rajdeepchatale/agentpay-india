@@ -15,7 +15,7 @@
 
 **Voice-first conversational checkout in Hindi, Marathi, Hinglish & English — every money action bounded, gated and logged**
 
-[🎯 Scored against the bar](#scored-against-the-tracks-bar) · [✨ What it does](#what-it-does) · [🏗️ Architecture](ARCHITECTURE.md) · [🛡️ Guardrails](#-deterministic-guardrails-first-engine) · [📊 Audit Trail](#-immutable-audit-trail) · [🐛 What broke, and how](CHALLENGES.md)
+[🎯 Scored against the bar](#scored-against-the-tracks-bar) · [✨ What it does](#what-it-does) · [🏗️ Architecture](ARCHITECTURE.md) · [🛡️ Guardrails](#-deterministic-guardrails-first-engine) · [📊 Audit Trail](#-audit-trail) · [🐛 What broke, and how](CHALLENGES.md)
 
 </div>
 
@@ -78,7 +78,7 @@ names where that lives, so it can be checked rather than taken on trust.
 | **bounded** | `src/lib/guardrails/` — spending cap, 3 orders per session per hour, category allow-list, and a ₹1,00,000 ceiling a tampered request cannot raise |
 | **gated** | No order without the buyer's own words, judged server-side. The model never asserts consent, and neither does the client — `src/lib/agent/conversation.ts` |
 | **Show the audit trail** | `/dashboard?session_id=…`, grouped into turns, each entry expandable to its exact input/output JSON |
-| **one failure handled gracefully** | Ask for the Nauvari Saree — it is out of stock. The agent says so plainly and offers three in-stock alternatives instead of failing: `type: "failure_handled"`, `recovery_action: "Offered 3 in-stock alternative(s)."` |
+| **one failure handled gracefully** | Set the limit to ₹5,000 and ask for the Nauvari Saree — it costs ₹1,299 and is out of stock. (At ₹1,000 the spending cap answers first.) The agent says so plainly and offers three in-stock alternatives instead of failing: `type: "failure_handled"`, `recovery_action: "Offered 3 in-stock alternative(s)."` |
 
 **Razorpay runs in test mode.** `src/lib/razorpay/client.ts` refuses to start with any key that does not begin with `rzp_test_`. No real money moves.
 
@@ -230,9 +230,9 @@ product.
   *Print* on cotton, which is inside the ₹1,000 cap, and the ₹8,999 Pure Silk Paithani,
   which is nine times over it. Ask for *"authentic Paithani silk saree"* to see the block.
   The cap is precise rather than blunt, and that precision is the point
-- **Spending caps** — the limit blocks the ₹8,999 Paithani and offers real alternatives within budget
+- **Spending caps** — a maximum per order; the limit blocks the ₹8,999 Paithani and offers real alternatives within budget
 - **Explicit consent** — no order without *"Haan"* / *"Ho"* / *"Yes"*; never auto-purchases
-- **Rate limiting** — max 3 orders per session per hour, stopping a runaway autonomous loop
+- **Rate limiting** — max 3 orders per session per hour, counted in the orders table so every server instance sees the same number
 - **It fires without the model's cooperation** — the engine gates the tool call, and a turn
   that ends in prose with no tool call has the buyer's own words judged by the same rules
 - **Category allow-lists** — a session can be restricted to specific product categories
@@ -250,7 +250,7 @@ freedom to narrate one thing while doing another, which it did: one session aske
 proceed with the order?"* while calling `search_products`, so the buyer was asked to confirm
 with no way to confirm.
 
-### 📊 Immutable Audit Trail
+### 📊 Audit Trail
 - Every search, guardrail decision, consent request and order creation is logged to Supabase with the reasoning behind it
 - Retrievable via `GET /api/audit?session_id=…`
 - Rendered at `/dashboard?session_id=…` — grouped into conversational turns, each entry expandable to its exact input/output JSON
@@ -298,9 +298,9 @@ prose — it does not decide whether the last two steps before money happen.
 [Shop]    ⚠️  Over your limit — Pure Silk Paithani
            ₹1,000 your limit ───┃▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ₹8,999  · 9× over
            Within ₹1,000:
+             Khadi Cotton Saree         ₹499
              Handloom Cotton Saree      ₹599
-             Chanderi Cotton Silk       ₹799
-             Paithani Print Saree       ₹899
+             Mul Cotton Saree           ₹649
 ```
 
 Rendered as a *kaath* — the reinforced woven selvedge that stops a saree unravelling,
@@ -391,7 +391,7 @@ agentpay-india/
 ├── src/
 │   ├── app/
 │   │   ├── layout.tsx               # Root layout, Devanagari fonts, metadata
-│   │   ├── page.tsx                 # Landing page — the merchant story + live replay
+│   │   ├── page.tsx                 # Landing page — the lit-window hero + reviewer checks
 │   │   ├── globals.css              # Full CSS design system (no Tailwind)
 │   │   ├── chat/page.tsx            # Full-screen conversational commerce UI
 │   │   ├── design/page.tsx          # Design-system specimen sheet
@@ -487,7 +487,7 @@ Initialize the database by running `supabase/schema.sql` in the Supabase SQL edi
 
 ```bash
 npm run dev     # http://localhost:3000/chat
-npm test        # 300 tests, zero test dependencies
+npm test        # 314 tests, zero test dependencies
 ```
 
 | Page | URL |

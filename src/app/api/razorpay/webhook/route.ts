@@ -71,7 +71,9 @@ export async function POST(request: NextRequest) {
      acknowledgement. */
   try {
     await logDecision({
-      sessionId: `webhook:${subject}`,
+      /* The buyer's own trail, so her payment sits beside the consent that led
+         to it. The webhook id is the fallback when no session came back. */
+      sessionId: event.sessionId ?? `webhook:${subject}`,
       action: "create_order",
       input: {
         ...(event.razorpayOrderId ? { razorpay_order_id: event.razorpayOrderId } : {}),

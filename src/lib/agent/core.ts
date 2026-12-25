@@ -30,6 +30,7 @@ import { searchProducts } from "@/lib/catalog/search";
 import { speakableName } from "@/lib/catalog/name";
 import { checkSearchIntent } from "@/lib/guardrails/engine";
 import { confirmLine, orderReadyLine } from "@/lib/chat/confirm";
+import { refusalLine } from "@/lib/chat/refusal";
 import { getProductById } from "@/lib/catalog/search";
 
 const MERCHANT = { name: "Sakhi Sarees", city: "Pune" };
@@ -137,6 +138,13 @@ function soldOutLine(product: Product | undefined, lang: SupportedLanguage): str
     en: `${name || "That saree"} is out of stock. There are other good options — shall I show you?`,
   };
   return lines[lang] ?? lines.hinglish;
+}
+
+/** Three sarees she can actually buy: in stock, and within her limit. */
+function buyableUnder(maxSpend: number): Product[] {
+  return searchProducts({ max_price: maxSpend })
+    .filter((p) => p.in_stock)
+    .slice(0, 3);
 }
 
 /** Fallback copy, in the buyer's own language. */
@@ -266,10 +274,10 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
     if (outcome.blocked) {
       /* What she CAN have, at her own cap. A refusal carrying real, buyable
          options is protection; one carrying only a sentence is a dead end. */
-      const alternatives = searchProducts({ max_price: maxSpend }).slice(0, 3);
+      const alternatives = buyableUnder(maxSpend);
       return {
         type: "guardrail_blocked",
-        content: outcome.blocked.suggestion,
+        content: refusalLine(outcome.blocked, alternatives, lang),
         data: {
           guardrail: {
             rule: outcome.blocked.rule,
@@ -302,7 +310,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
         content: line,
         data: {
           failure: outcome.failure,
-          products: searchProducts({ max_price: maxSpend }).slice(0, 3),
+          products: buyableUnder(maxSpend),
         },
         language: lang,
         audit_id: auditId,
@@ -404,7 +412,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
     if (outcome.blocked) {
       return {
         type: "guardrail_blocked",
-        content: outcome.blocked.suggestion,
+        content: refusalLine(outcome.blocked, buyableUnder(maxSpend), lang),
         data: {
           guardrail: {
             rule: outcome.blocked.rule,
@@ -413,7 +421,7 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
             suggestion: outcome.blocked.suggestion,
             asked_for: outcome.blocked.asked_for,
           },
-          products: searchProducts({ max_price: maxSpend }).slice(0, 3),
+          products: buyableUnder(maxSpend),
         },
         language: lang,
         audit_id: auditId,
@@ -470,22 +478,23 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
             guardrailStatus: "blocked",
             reasoning: intent.reasoning,
           });
+          const line = refusalLine(intent, intent.alternatives, lang);
           appendMessages(sessionId, [
             { role: "user", content: message },
-            { role: "assistant", content: intent.suggestion },
+            { role: "assistant", content: line },
           ]);
           return {
             type: "guardrail_blocked",
-            content: intent.suggestion,
+            content: line,
             data: {
               guardrail: {
                 rule: intent.rule,
                 limit: intent.limit,
                 attempted: intent.attempted,
                 suggestion: intent.suggestion,
-                asked_for: message,
+                asked_for: intent.matched.name,
               },
-              products: searchProducts({ max_price: maxSpend }).slice(0, 3),
+              products: intent.alternatives,
             },
             language: lang,
             audit_id: auditId,
@@ -513,27 +522,6 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
             type: "consent_required",
             content: text,
             data: { products: [consent.product] },
-            language: replyLanguage(text),
-            audit_id: auditId,
-          };
-        }
-        if (blocked) {
-          return {
-            type: "guardrail_blocked",
-            content: text,
-            data: {
-              guardrail: {
-                rule: blocked.rule,
-                limit: blocked.limit,
-                attempted: blocked.attempted,
-                suggestion: blocked.suggestion,
-                asked_for: blocked.asked_for,
-              },
-              /* The affordable alternatives the engine already found. A
-                 refusal that carries real, buyable options is protection;
-                 one that carries only a sentence is a dead end. */
-              products,
-            },
             language: replyLanguage(text),
             audit_id: auditId,
           };
@@ -614,6 +602,8 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
           sessionId,
           action: outcome.blocked
             ? "guardrail_check"
+            : outcome.failure
+              ? "failure_recovery"
             : call.name === "search_products"
               ? "search_products"
               : call.name === "create_order"
@@ -623,7 +613,10 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
           output: outcome.result,
           guardrailStatus: outcome.reasoning.startsWith("BLOCKED")
             ? "blocked"
-            : "passed",
+            /* Sold out is not an approval, and must not be logged as one. */
+            : outcome.failure
+              ? "n/a"
+              : "passed",
           reasoning: outcome.reasoning,
         });
 
@@ -635,6 +628,35 @@ export async function runAgent(req: AgentRequest): Promise<AgentResponse> {
         };
         messages.push(toolTurn);
         turnMessages.push(toolTurn);
+      }
+
+      /* Refused. The answer is already complete, so it is given here instead
+         of going back to the model for a sentence: that second call doubled
+         the wait, and the refusal it led to was logged twice for one request.
+         An order that did go through in the same round is never hidden. */
+      if (blocked && !order) {
+        const alternatives = products?.length ? products : buyableUnder(maxSpend);
+        const line = refusalLine(blocked, alternatives, lang);
+        appendMessages(sessionId, [
+          ...turnMessages,
+          { role: "assistant", content: line },
+        ]);
+        return {
+          type: "guardrail_blocked",
+          content: line,
+          data: {
+            guardrail: {
+              rule: blocked.rule,
+              limit: blocked.limit,
+              attempted: blocked.attempted,
+              suggestion: blocked.suggestion,
+              asked_for: blocked.asked_for,
+            },
+            products: alternatives,
+          },
+          language: lang,
+          audit_id: auditId,
+        };
       }
     }
 

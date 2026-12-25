@@ -12,6 +12,7 @@
 import "server-only";
 import type { AuditAction, AuditEntry, GuardrailStatus } from "@/types";
 import { supabase } from "@/lib/db/supabase";
+import { RATE_WINDOW_MS } from "@/lib/guardrails/config";
 
 export interface AuditInput {
   sessionId: string;
@@ -97,6 +98,35 @@ export async function getTrail(sessionId: string): Promise<AuditEntry[]> {
       reasoning: String(row.reasoning ?? ""),
     };
   });
+}
+
+/**
+ * Orders this session has placed inside the rate-limit window.
+ *
+ * Undefined, not zero, when the store cannot be read: unknown is not none.
+ */
+export async function countRecentOrders(
+  sessionId: string,
+): Promise<number | undefined> {
+  const db = supabase();
+  if (!db) return undefined;
+
+  try {
+    const since = new Date(Date.now() - RATE_WINDOW_MS).toISOString();
+    const { count, error } = await db
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("session_id", sessionId)
+      .gte("created_at", since);
+    if (error) {
+      console.warn("[orders] count failed:", error.message);
+      return undefined;
+    }
+    return count ?? undefined;
+  } catch (e) {
+    console.warn("[orders] count threw:", (e as Error).message);
+    return undefined;
+  }
 }
 
 /** Record an order in the orders table. Best-effort, like the audit trail. */

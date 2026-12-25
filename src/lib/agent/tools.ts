@@ -16,6 +16,7 @@ import {
   checkSearchIntent,
   recordOrderPlaced,
 } from "@/lib/guardrails/engine";
+import { countRecentOrders } from "@/lib/audit/logger";
 import { createOrder } from "@/lib/razorpay/orders";
 import { createPaymentLink, findPayableLink } from "@/lib/razorpay/payment-links";
 
@@ -245,6 +246,7 @@ export async function runTool(
         maxSpend: ctx.maxSpend,
         allowedCategories: ctx.allowedCategories,
         hasConsentFor: ctx.hasConsentFor,
+        ordersThisHour: await countRecentOrders(ctx.sessionId),
       });
 
       if (!verdict.allowed) {
@@ -300,6 +302,7 @@ export async function runTool(
         maxSpend: ctx.maxSpend,
         allowedCategories: ctx.allowedCategories,
         hasConsentFor: ctx.hasConsentFor,
+        ordersThisHour: await countRecentOrders(ctx.sessionId),
       });
 
       if (!verdict.allowed) {

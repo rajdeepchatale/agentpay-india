@@ -40,7 +40,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "AgentPay India — Agentic Commerce for Bharat Merchants",
   description:
-    "An AI shopkeeper for India's small shops. It answers buyers in Hindi, Marathi, Hinglish or English, takes Razorpay payments inside the chat, and never spends past the limit the buyer set — enforced in code, not in a prompt.",
+    "An AI shopkeeper for India's small shops. It answers buyers in Hindi, Marathi, Hinglish or English, takes Razorpay payments inside the chat, and never places an order above the limit the buyer set — enforced in code, not in a prompt.",
 };
 
 /* The surface contract, greppable in the production build. A comment the build
@@ -80,8 +80,8 @@ export default function LandingPage() {
           <p className={styles.sub}>
             An AI shopkeeper for India&rsquo;s small shops. It answers buyers in
             Hindi, Marathi, Hinglish or English, takes payment through Razorpay
-            inside the chat &mdash; and never spends past the limit the buyer
-            set. That rule lives in code, not in a prompt.
+            inside the chat &mdash; and never places an order above the limit
+            the buyer set. That rule lives in code, not in a prompt.
           </p>
 
           <div className={styles.actions}>
@@ -310,7 +310,7 @@ export default function LandingPage() {
 
           <ul className={styles.rails}>
             <li>
-              <b>Spending cap</b> — ₹1,000 by default. The ₹8,999 Paithani is
+              <b>Spending cap</b> — a maximum per order, ₹1,000 by default. The ₹8,999 Paithani is
               refused, with affordable alternatives offered in the same breath.
             </li>
             <li>
@@ -319,8 +319,8 @@ export default function LandingPage() {
               <em> &ldquo;Yes&rdquo;</em>. It never auto-purchases.
             </li>
             <li>
-              <b>Rate limit</b> — three orders an hour, so a runaway autonomous
-              loop stops itself.
+              <b>Rate limit</b> — three orders an hour per chat, so a runaway
+              autonomous loop stops itself.
             </li>
           </ul>
         </section>

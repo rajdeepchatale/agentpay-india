@@ -67,7 +67,7 @@ export const metadata: Metadata = {
        A judge who reads a claim, clicks through and finds no microphone trusts
        nothing else on the page. */
     description:
-      "Making 60 million Bharat merchants AI-transactable — typed or spoken, in Hindi, Marathi, Hinglish and English, with spending guardrails enforced in code.",
+      "An AI shopkeeper for India's small shops — typed or spoken, in Hindi, Marathi, Hinglish and English, with the buyer's spending limit enforced in code.",
     locale: "en_IN",
     type: "website",
   },

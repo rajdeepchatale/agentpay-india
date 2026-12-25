@@ -109,6 +109,16 @@ describe("rate limit — stops a runaway autonomous loop", () => {
     }
   });
 
+  test("counts orders placed through another server instance", () => {
+    /* Nothing in this process's memory; the database says three. */
+    const v = checkOrderIntent(
+      "prod_001",
+      ctx({ ordersThisHour: DEFAULTS.maxOrdersPerHour }),
+    );
+    assert.equal(v.allowed, false);
+    if (!v.allowed) assert.equal(v.rule, "rate_limit");
+  });
+
   test("blocks the next one", () => {
     for (let i = 0; i < DEFAULTS.maxOrdersPerHour; i++) recordOrderPlaced("s1");
     const v = checkOrderIntent("prod_001", ctx());

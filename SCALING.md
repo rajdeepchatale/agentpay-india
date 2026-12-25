@@ -137,7 +137,7 @@ AgentPay's answer is architectural:
 - **Spending caps** enforced in a deterministic engine outside the model
 - **Explicit consent** gating every order — no "Haan", no order
 - **Rate limiting** to stop runaway autonomous loops
-- **An immutable audit log** with the reasoning behind every decision
+- **An audit log** with the reasoning behind every decision
 
 The LLM proposes. The guardrail engine disposes. It was never the thing holding
 the wallet.

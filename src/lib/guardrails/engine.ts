@@ -39,6 +39,12 @@ export interface GuardrailContext {
   allowedCategories?: string[];
   /** Has the BUYER agreed to this exact product? Never the model's opinion. */
   hasConsentFor: (productId: string) => boolean;
+  /**
+   * Orders this session placed in the last hour, counted in the database.
+   * Absent when the database cannot be read; the in-memory count then stands
+   * alone.
+   */
+  ordersThisHour?: number;
 }
 
 export type GuardrailVerdict =
@@ -53,7 +59,11 @@ export type GuardrailVerdict =
     };
 
 /* ---------------------------------------------------------------
-   Rate limiting — per session, in memory.
+   Rate limiting — per session.
+
+   The map below is per server instance, and Vercel runs several, so on its
+   own it undercounts. The caller also passes the count from the orders table,
+   and the higher of the two decides.
    --------------------------------------------------------------- */
 
 const orderTimes = new Map<string, number[]>();
@@ -193,7 +203,10 @@ function check(
     }
   }
 
-  const placed = recentOrders(ctx.sessionId).length;
+  const placed = Math.max(
+    recentOrders(ctx.sessionId).length,
+    ctx.ordersThisHour ?? 0,
+  );
   if (placed >= DEFAULTS.maxOrdersPerHour) {
     return {
       allowed: false,

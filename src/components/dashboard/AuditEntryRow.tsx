@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { AuditEntry } from "@/types";
-import { toneFor, labelFor, summarise, formatClock } from "@/lib/audit/present";
+import { toneFor, titleFor, summarise, formatClock } from "@/lib/audit/present";
 import { ChevronRightIcon } from "@/components/ui/Icon";
 import styles from "./AuditEntryRow.module.css";
 
@@ -41,7 +41,7 @@ export function AuditEntryRow({ entry }: AuditEntryRowProps) {
         <time className={styles.clock} dateTime={entry.timestamp}>
           {formatClock(entry.timestamp)}
         </time>
-        <span className={styles.label}>{labelFor(entry.action)}</span>
+        <span className={styles.label}>{titleFor(entry)}</span>
         {blocked && <span className={styles.blocked}>blocked</span>}
         <span className={styles.summary}>{summarise(entry)}</span>
       </button>
