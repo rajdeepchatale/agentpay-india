@@ -95,11 +95,15 @@
 
 /* --- Hero --- */
 
-/* Two columns from 1000px: argument left, proof right.
+/* Two columns from 1200px: argument left, proof right.
    Single-column pushed the CTA below the fold and left the right half of a
    1440 viewport empty — on a Persuade surface the primary action has to be
    visible in the first viewport, and the demonstration has to sit beside the
-   claim rather than under it. */
+   claim rather than under it.
+
+   1200, not 1000: the lit window and its card need ~500px side by side
+   without the card covering the model. Narrower, the copy comes first, so the
+   CTA is still in the first viewport, and the window follows it. */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -108,7 +112,7 @@
   padding: var(--space-12) 0;
 }
 
-@media (min-width: 1000px) {
+@media (min-width: 1200px) {
   .hero {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: var(--space-12);
@@ -117,36 +121,15 @@
   }
 }
 
-.merchant {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: none;
-  font-size: var(--fs-sm);
-  color: var(--text-secondary);
-}
-
-.merchantDot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background-color: var(--zari);
-}
-
-/* Stated inline, not buried in a footnote. */
-.demoTag {
-  padding: 1px var(--space-2);
-  font-size: var(--fs-xs);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-full);
+.copy {
+  min-width: 0;
 }
 
 .headline {
-  margin-top: var(--space-5);
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5.2vw, 4.2rem);
+  /* Floor lowered from 2.4rem so "Every rupee guarded." holds one line on a
+     375px phone. */
+  font-size: clamp(2.2rem, 5.2vw, 4.2rem);
   font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.035em;
@@ -161,32 +144,18 @@
   color: var(--text-secondary);
 }
 
-.demo {
-  /* No margin: the hero grid's own gap owns the spacing. Both together
-     double it, which read as a hole between the CTA and the proof. */
-  max-width: 620px;
+/* The second line carries the promise, in zari: a colour, never a gradient. */
+.headlineZari {
+  color: var(--zari-bright);
 }
 
-@media (min-width: 1400px) {
-  .demo { max-width: 720px; }
-}
-
-/* The proof column. On desktop it leaves the flow and sits beside the
-   argument; the replay is the second thing the eye lands on, not the last. */
-@media (min-width: 1000px) {
-  .copy { grid-column: 1; }
-  .demo {
-    grid-column: 2;
-    /* No grid-row span. The hero has exactly two children, so spanning a
-       second row invented an empty one: the replay centred across rows 1+2
-       while the copy centred inside row 1 alone, leaving the headline 186px
-       above the panel's middle — aligned to neither its top nor its centre,
-       which is why it read as unresolved rather than deliberate. Measured at
-       1600×1000 before removing it. */
-    align-self: center;
-    max-width: none;
-    margin-top: 0;
-  }
+/* Said once, plainly, right beside the claim it qualifies. */
+.heroNote {
+  max-width: 52ch;
+  margin-top: var(--space-6);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+  color: var(--text-secondary);
 }
 
 .actions {
@@ -717,7 +686,7 @@
   color: var(--text-primary);
 }
 
-/* --- Verify it yourself --- */
+/* --- Check it in three minutes --- */
 
 .checks {
   display: grid;
@@ -735,10 +704,27 @@
 }
 
 .checkHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
   max-width: none;
   font-size: var(--fs-base);
   font-weight: 600;
   color: var(--text-primary);
+}
+
+/* Which part of Track 01's bar the check proves, in the bar's own words. */
+.barTag {
+  padding: 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--zari-bright);
+  border: 1px solid var(--zari-dim);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
 }
 
 .checkBody {

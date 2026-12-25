@@ -11,14 +11,15 @@
    display, Mukta for body, JetBrains Mono for money and IDs. Recognisable with
    every word removed by the continuous gold selvedge running floor to ceiling.
 
-   STORY: She sees the agent working before she reads a word about it. Then she
-   sees it refuse to overspend — and understands the refusal is the product.
-   She clicks through to the live one.
+   STORY: Before she reads a word, she sees the shop open at 11:47 pm and its
+   agent refusing a saree the buyer cannot afford. She understands the refusal
+   is the product, and clicks through to the live one.
 
    FIRST VIEWPORT: Kaath pinned to the left edge, full height. Headline at
-   display scale to its right, sub beneath, then a replay of a real session
-   already running — ending on the ₹8,999 block. Saffron CTA below it, the only
-   saffron on screen.
+   display scale, sub beneath, saffron CTA — the only saffron on screen. Beside
+   it, the shop's lit window at night holding the ₹8,999 Paithani, and in front
+   of it the chat's own guardrail card refusing it against a ₹1,000 limit.
+   Static: the proof no longer waits on a replay (it used to take ~20s).
 
    FORM: The Bolt of Cloth — index 6 of seven ranked structures, dealt lead by
    the roll (seed 185ba334), locked by the user over The Unanswered Pile and
@@ -31,7 +32,7 @@
 
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LiveDemo } from "@/components/landing/LiveDemo";
+import { LitWindow } from "@/components/landing/LitWindow";
 import { CatalogStrip } from "@/components/landing/CatalogStrip";
 import { ShieldIcon, CheckIcon, ChevronRightIcon } from "@/components/ui/Icon";
 import styles from "./page.module.css";
@@ -39,7 +40,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "AgentPay India — Agentic Commerce for Bharat Merchants",
   description:
-    "An Instagram Reel gets 50,000 views. One person can answer 30 DMs. AgentPay answers all of them — in Hindi, Marathi, Hinglish or English — with spending limits enforced in code, not in a prompt.",
+    "An AI shopkeeper for India's small shops. It answers buyers in Hindi, Marathi, Hinglish or English, takes Razorpay payments inside the chat, and never spends past the limit the buyer set — enforced in code, not in a prompt.",
 };
 
 /* The surface contract, greppable in the production build. A comment the build
@@ -60,33 +61,27 @@ export default function LandingPage() {
         {/* ---- Hero ---- */}
         <header className={styles.hero}>
           <div className={styles.copy}>
-          <p className={styles.merchant}>
-            <span className={styles.merchantDot} aria-hidden="true" />
-            Sakhi Sarees, Pune — Paithani &amp; handloom
-            <span className={styles.demoTag}>demo merchant</span>
-          </p>
-
+          {/* Says what it is before saying anything clever. "Making 60 million
+              Bharat merchants AI-transactable" asked a reviewer to decode a
+              term before they knew what the product did; the 60 million now
+              close the page, where they are earned. The merchant line that sat
+              above it moved onto the shop's own signboard, beside the window. */}
           <h1 className={styles.headline}>
-            Making 60 million Bharat merchants
+            Every DM answered.
             <br />
-            AI-transactable
+            <span className={styles.headlineZari}>Every rupee guarded.</span>
           </h1>
 
-          {/* Generic, not Sakhi's. These are the typical figures from the
-              research notes for the segment, and stating them as facts
-              about a shop the footer calls a demo merchant was the one place
-              the page presented invented data as real.
-
-              It also avoids a scope trap: "60 million merchants" in the
-              headline directly above, then "her" in the next breath.
-              The scope now matches: a headline about 60 million is followed by
-              a sentence about any of them. Section 2 is where one specific
-              woman enters, and she stays there on purpose. */}
+          {/* No figures. The 50,000-view and 30-DM numbers that sat here were
+              typical of the segment, never Sakhi's, and the sentence does not
+              need them: it says what the product does, in the order a buyer
+              meets it. "The buyer set" keeps the scope honest; section 2 is
+              still where one specific woman enters, on purpose. */}
           <p className={styles.sub}>
-            An Instagram Reel gets 50,000 views. One person can answer 30 DMs.
-            AgentPay answers all of them, 24/7 — typed or spoken, in Hindi,
-            Marathi, Hinglish or English — and creates a real Razorpay order
-            inside the conversation.
+            An AI shopkeeper for India&rsquo;s small shops. It answers buyers in
+            Hindi, Marathi, Hinglish or English, takes payment through Razorpay
+            inside the chat &mdash; and never spends past the limit the buyer
+            set. That rule lives in code, not in a prompt.
           </p>
 
           <div className={styles.actions}>
@@ -98,12 +93,113 @@ export default function LandingPage() {
               See the audit trail
             </a>
           </div>
+
+          <p className={styles.heroNote}>
+            Sakhi Sarees, Pune is a demo merchant, not a real client. Razorpay
+            runs in test mode.
+          </p>
           </div>
 
-          <div className={styles.demo}>
-            <LiveDemo />
-          </div>
+          <LitWindow />
         </header>
+
+        {/* ---- For reviewers: Track 01's bar, checked in three minutes ----
+             This was "Verify it yourself", the last section before the footer,
+             where a reviewer who had already made up their mind never reached
+             it. It now sits under the hero, and each check names the part of
+             the bar it proves, including the "one failure handled gracefully"
+             the page used to leave unmentioned. Every instruction here was run
+             in the live demo before it was printed. */}
+        <section className={styles.motif} aria-labelledby="check-head">
+          <h2 className={styles.motifHead} id="check-head">
+            Check it in three minutes
+          </h2>
+          <p className={styles.motifBody}>
+            Track 01 asked for every money action to be explainable, bounded and
+            gated, with an audit trail and one failure handled gracefully. Each
+            check below proves one of those in the live demo.
+          </p>
+
+          <ol className={styles.checks}>
+            <li>
+              <p className={styles.checkHead}>
+                The limit holds
+                <span className={styles.barTag}>bounded</span>
+              </p>
+              {/* "Ask for a Paithani" does not do it: tested in four phrasings,
+                  every one returned products, because the ₹899 Paithani Print
+                  is inside the cap. Only the expensive one blocks, and saying
+                  so is the guardrail being precise rather than blunt. */}
+              <p className={styles.checkBody}>
+                Open the chat, keep the ₹1,000 budget, and ask for an{" "}
+                <i>authentic Paithani silk saree</i>. The ₹8,999 Pure Silk
+                Paithani is refused, and three sarees under ₹1,000 are offered
+                instead. A plain &ldquo;Paithani&rdquo; is answered, not
+                refused: the ₹899 print fits.
+              </p>
+            </li>
+            <li>
+              <p className={styles.checkHead}>
+                Nothing is bought without a yes
+                <span className={styles.barTag}>gated</span>
+              </p>
+              <p className={styles.checkBody}>
+                Pick one of those sarees. The agent asks first, and only{" "}
+                <i>Haan</i>, <i>Ho</i> or <i>Yes</i> creates the Razorpay order
+                and its payment link.
+              </p>
+            </li>
+            <li>
+              <p className={styles.checkHead}>
+                A failure is handled, not hidden
+                <span className={styles.barTag}>one failure</span>
+              </p>
+              <p className={styles.checkBody}>
+                Set the limit to ₹5,000 (pick it at the start, or tap{" "}
+                <i>Badlein</i> beside your limit) and ask for a{" "}
+                <i>Nauvari saree</i>. It is sold out, so the agent says so and
+                offers sarees that are in stock: no dead end, and no stock made
+                up.
+              </p>
+            </li>
+            <li>
+              <p className={styles.checkHead}>
+                Every step is on the record
+                <span className={styles.barTag}>explainable</span>
+              </p>
+              <p className={styles.checkBody}>
+                Open the audit trail. The refusal, the consent and the order are
+                there as they happened, each with its rule, the amounts and the
+                reason it was made.
+              </p>
+            </li>
+            <li>
+              <p className={styles.checkHead}>
+                AI agents can read the shop
+                <span className={styles.barTag}>for AI buyers</span>
+              </p>
+              <p className={styles.checkBody}>
+                Run{" "}
+                <code>
+                  curl https://agentpay-india.vercel.app/api/catalog?max_price=1000
+                </code>
+                . It answers with the same catalog the agent quotes its prices
+                from, as JSON.
+              </p>
+            </li>
+          </ol>
+
+          <div className={styles.checkActions}>
+            <Link className={styles.inline} href="/chat">
+              Open the chat
+              <ChevronRightIcon size={15} />
+            </Link>
+            <a className={styles.inline} href="/dashboard">
+              Open the audit trail
+              <ChevronRightIcon size={15} />
+            </a>
+          </div>
+        </section>
 
         {/* ---- Motif: the DM bottleneck ---- */}
         <section className={styles.motif}>
@@ -117,13 +213,10 @@ export default function LandingPage() {
             payments can capture is the whole problem.
           </p>
           <p className={styles.motifBody}>
-            Zomato, Swiggy and Zepto are already AI-transactable. The neighbourhood
-            saree shop is not. A viral Reel brings two hundred DMs to a woman who
-            can personally answer thirty — and the rest are gone by morning.
-          </p>
-          <p className={styles.motifBody}>
-            AgentPay turns her catalog into an endpoint that answers all of them,
-            in the language each buyer actually typed in.
+            A viral Reel brings two hundred DMs to a woman who can personally
+            answer thirty, and the rest are gone by morning. AgentPay answers all
+            of them, in the language each buyer typed, and takes the payment
+            inside the same chat.
           </p>
         </section>
 
@@ -136,13 +229,9 @@ export default function LandingPage() {
           <h2 className={styles.motifHead}>How it works</h2>
           <p className={styles.motifBody}>
             The model proposes. It never disposes. Every tool call it asks for is
-            checked by a deterministic engine before anything reaches Razorpay.
-          </p>
-          <p className={styles.motifBody}>
-            And the cap that engine enforces is not ours. The shop asks what the
-            buyer wants to spend before showing her anything, so a refusal later
-            is not a rule imposed on a stranger — it is the agent keeping her
-            word.
+            checked by a deterministic engine before anything reaches Razorpay,
+            against a limit the buyer chose herself before she saw a single
+            saree.
           </p>
 
           <ol className={styles.flow}>
@@ -195,9 +284,8 @@ export default function LandingPage() {
           </ol>
 
           <p className={styles.flowNote}>
-            Step 3 is the whole submission. An LLM that hallucinates a discount
-            still cannot spend money, because it was never the thing holding the
-            wallet.
+            Step 3 is the whole idea. A model that hallucinates a discount still
+            cannot spend money, because it never holds the wallet.
           </p>
         </section>
 
@@ -210,12 +298,8 @@ export default function LandingPage() {
             Guardrails are architecture, not a prompt
           </h2>
 
-          <p className={styles.motifBody}>
-            Spending caps, consent gates and rate limits run in deterministic code
-            that sits <em>outside</em> the model and gates every tool call before a
-            single Razorpay request fires.
-          </p>
-
+          {/* The paragraph that stood here restated "How it works" one section
+              up. The quote and the three rules are what this section adds. */}
           <blockquote className={styles.rule}>
             No tool anywhere accepts a price. The model supplies a
             <code> product_id</code>; the engine reads the price from the catalog
@@ -282,19 +366,14 @@ export default function LandingPage() {
         {/* ---- Motif: voice ---- */}
         <section className={styles.motif}>
           <h2 className={styles.motifHead}>Or just say it</h2>
+          {/* Sarvam also offers speech-to-English. Using it would have handed
+              the agent English and lost the point, so this uses the endpoint
+              that keeps the language it heard. */}
           <p className={styles.motifBody}>
-            Typing Devanagari on a phone is slow enough that most Indian buyers
-            give up and type romanised Hinglish instead. Speaking removes that
-            tax — and it is the difference between a merchant&rsquo;s actual
-            customers being able to use this and only the ones comfortable with
-            a keyboard.
-          </p>
-          <p className={styles.motifBody}>
-            Sarvam AI transcribes the words <em>in the language they were
-            spoken</em>, and reads the reply back in the same one. Sarvam has a
-            second endpoint that translates speech to English; using it would
-            have handed the agent English and lost the whole point, so this uses
-            the one that preserves the language it heard.
+            Typing Devanagari on a phone is slow, so many buyers give up and type
+            Hinglish instead. Speaking removes that tax: Sarvam AI transcribes the
+            words <em>in the language they were spoken</em> and reads the reply
+            back in the same one, never translated to English on the way.
           </p>
           <p className={styles.flowNote}>
             Tap the microphone in the chat and speak. Tap the speaker beside any
@@ -312,11 +391,10 @@ export default function LandingPage() {
               page on one story instead of implying a second product. */}
           <h2 className={styles.motifHead}>One catalog, two readers</h2>
           <p className={styles.motifBody}>
-            A human buyer talks to the agent. An autonomous assistant wants the same
-            catalog as JSON, not a carousel — and reads the identical source the
-            agent quotes its prices from, so neither can be shown a saree that
-            is not really there. That endpoint is live right now — call it
-            yourself:
+            A human buyer talks to the agent. An AI assistant shopping for someone
+            reads the same catalog as JSON: the source the agent quotes its
+            prices from, so neither can be shown a saree that is not really
+            there. It is live:
           </p>
 
           <pre className={styles.code}>
@@ -329,9 +407,9 @@ export default function LandingPage() {
           </pre>
 
           <p className={styles.motifBody}>
-            Discovery is built: an agent can find her and read her prices.
-            Autonomous agent-to-agent purchase — MCP, NPCI&rsquo;s UAP — is
-            architecture we have argued, not shipped.
+            Today an AI agent can find the shop and read its prices. Buying on
+            its own, agent to agent over MCP or NPCI&rsquo;s UAP, is designed,
+            not shipped.
           </p>
         </section>
 
@@ -367,65 +445,6 @@ export default function LandingPage() {
           </a>
         </section>
 
-        {/* ---- Motif: check the work ---- */}
-        <section className={styles.motif}>
-          <h2 className={styles.motifHead}>Verify it yourself</h2>
-          <p className={styles.motifBody}>
-            Three checks, about a minute. Nothing here asks to be taken on trust.
-          </p>
-
-          <ol className={styles.checks}>
-            <li>
-              <p className={styles.checkHead}>The catalog is machine-readable</p>
-              <p className={styles.checkBody}>
-                Run the curl above. It answers with real JSON, right now.
-              </p>
-            </li>
-            <li>
-              <p className={styles.checkHead}>The order is real</p>
-              <p className={styles.checkBody}>
-                Paste <code>order_TXB1BtoaX8629G</code> into the Razorpay test
-                dashboard: the order the agent created, at ₹499. A payment link
-                carries an order of its own, so the one that shows{" "}
-                <i>captured</i> is <code>order_TXe7JwyOqdEfaT</code> — same test
-                key, same ₹499, settled into our database by a signed webhook.
-              </p>
-            </li>
-            <li>
-              <p className={styles.checkHead}>The reasoning was logged</p>
-              {/* "Ask for a Paithani" did not do it. Tested four phrasings,
-                  including the Devanagari this page prints in "How it works":
-                  every one returned PRODUCTS, because the ₹899 Paithani Print
-                  is inside the ₹1,000 cap. A judge following the instruction
-                  literally got a saree offered, opened the audit trail, found
-                  no refusal — on the page that says nothing here asks to be
-                  taken on trust. It also contradicted the audit sample two
-                  sections up, which correctly shows that search returning
-                  "1 shown, 4 withheld". Only the expensive one blocks. */}
-              <p className={styles.checkBody}>
-                Open the chat and ask for the ₹8,999 Pure Silk Paithani —{" "}
-                <i>authentic Paithani silk saree</i> does it. Then open the audit
-                trail: the refusal is there with the rule and both amounts,
-                recorded as it happened, not narrated afterwards. A plain
-                &ldquo;Paithani&rdquo; is answered rather than refused — the
-                ₹899 print is inside the cap, which is the guardrail being
-                precise rather than blunt.
-              </p>
-            </li>
-          </ol>
-
-          <div className={styles.checkActions}>
-            <a className={styles.inline} href="/chat">
-              Open the chat
-              <ChevronRightIcon size={15} />
-            </a>
-            <a className={styles.inline} href="/dashboard">
-              Open the audit trail
-              <ChevronRightIcon size={15} />
-            </a>
-          </div>
-        </section>
-
         {/* ---- Close ---- */}
         <footer className={styles.close}>
           <h2 className={styles.closeHead}>
@@ -443,9 +462,8 @@ export default function LandingPage() {
               README models the correct form: our demo merchant is one OF the
               60 million, which is membership, not identity. */}
           <p className={styles.closeSub}>
-            They build nothing. Razorpay already hands merchants a hosted
-            Payment Page; this works the same way, and talks back. The link
-            below is the kind of link they would paste in their bio.
+            They build nothing. Like a Razorpay Payment Page, it is a link they
+            paste in their bio, except this one talks back.
           </p>
           <Link className={styles.cta} href="/chat">
             Try the demo

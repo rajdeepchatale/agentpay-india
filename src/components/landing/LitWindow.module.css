@@ -1,0 +1,232 @@
+/* ==========================================================================
+   The lit window: the hero's proof
+
+   The catalog photographs are shot on a pale studio ground, which on this
+   near-black page read as pasted-in rectangles. Framed as a shop window at
+   night, that same light becomes the point: the shop is open when every other
+   one on the street is shut.
+
+   The card stands in front of the window's lower half, never over the face.
+   The overlap is held near a third of the window's width at every size.
+   ========================================================================== */
+
+.scene {
+  /* Phone first: a smaller window, centred, and a full-width card rising over
+     its sill. The card cannot sit beside the window at 390px wide. */
+  --win-w: 240px;
+  --card-rise: 0.45;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+@media (min-width: 620px) {
+  .scene {
+    --win-w: 340px;
+    --card-rise: 0.9;
+    align-items: flex-end;
+  }
+}
+
+/* Two columns from 1200px: the window grows with the viewport, the card a
+   little less, so the overlap stays near a third of the window at every size. */
+@media (min-width: 1200px) {
+  .scene {
+    --win-w: clamp(300px, 26vw, 400px);
+    --card-rise: 0.95;
+  }
+}
+
+/* A pool of light on the pavement, from the window. Offset and wide: light
+   falling somewhere, not a halo around the frame. */
+.spill {
+  position: absolute;
+  right: -8%;
+  bottom: 12%;
+  width: 84%;
+  height: 34%;
+  background: radial-gradient(
+    ellipse 50% 50% at 62% 50%,
+    rgba(242, 217, 138, 0.12),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* --- The signboard --- */
+
+.sign {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: var(--win-w);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid rgba(201, 162, 39, 0.55);
+}
+
+.shop {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text-primary);
+}
+
+.shopSub {
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  letter-spacing: normal;
+  color: var(--text-secondary);
+}
+
+.open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: none;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--zari-bright);
+  border: 1px solid rgba(242, 217, 138, 0.35);
+  border-radius: var(--radius-full);
+}
+
+.openDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--zari-bright);
+}
+
+/* --- The window --- */
+
+/* An arch: each top corner's radius is half the width across, which on a 2:3
+   window is a third of the height down. */
+.window {
+  position: relative;
+  width: var(--win-w);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 50% 50% var(--radius-xs) var(--radius-xs) / 33.333% 33.333%
+    var(--radius-xs) var(--radius-xs);
+  /* The studio ground, so the arch is lit before the photograph arrives. */
+  background-color: #d8d4cd;
+  box-shadow:
+    0 0 0 1px rgba(201, 162, 39, 0.9),
+    0 0 0 6px var(--bg-primary),
+    0 0 0 7px rgba(201, 162, 39, 0.4),
+    0 40px 80px -30px rgba(242, 217, 138, 0.28);
+}
+
+.photo {
+  object-fit: cover;
+  object-position: 50% 16%;
+}
+
+.sill {
+  width: calc(var(--win-w) + 28px);
+  height: 10px;
+  margin-top: 10px;
+  margin-right: -14px;
+  border-radius: 2px;
+  background-color: var(--bg-elevated);
+  border-top: 1px solid rgba(201, 162, 39, 0.6);
+}
+
+@media (max-width: 619px) {
+  .sill { margin-right: 0; }
+  /* At 240px the sign wrapped "Sakhi Sarees" and "· Pune" onto second lines
+     beside the Open pill. The board runs the full width above the window. */
+  .sign { width: 100%; }
+}
+
+/* --- The card --- */
+
+.card {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  margin-top: calc(var(--win-w) * var(--card-rise) * -1);
+  padding: var(--space-3);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 28px 56px -18px rgba(0, 0, 0, 0.9);
+}
+
+@media (min-width: 620px) {
+  .card {
+    align-self: flex-start;
+    width: 340px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .card { width: clamp(310px, 25vw, 360px); }
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: none;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.cardDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-full);
+  background-color: var(--zari);
+}
+
+.cardTime {
+  margin-left: auto;
+  font-family: var(--font-mono);
+}
+
+/* The buyer's message, on the right where the chat puts hers. */
+.ask {
+  width: fit-content;
+  max-width: 88%;
+  margin: var(--space-3) 0 0 auto;
+  padding: 6px 12px;
+  font-size: var(--fs-base);
+  line-height: var(--lh-snug);
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-xs) var(--radius-md);
+}
+
+.gloss {
+  max-width: none;
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--fs-xs);
+  text-align: right;
+  color: var(--text-secondary);
+}
+
+.caption {
+  align-self: stretch;
+  max-width: 46ch;
+  margin-top: var(--space-4);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--text-secondary);
+}

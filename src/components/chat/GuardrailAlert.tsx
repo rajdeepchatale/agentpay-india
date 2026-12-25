@@ -11,6 +11,12 @@ export interface GuardrailAlertProps {
   alternatives?: Product[];
   onSelect: (product: Product) => void;
   disabled?: boolean;
+  /**
+   * The element for "Over your limit". In the chat it sits beneath the page's
+   * own headings, so h4 fits. On the landing page it sits straight under the
+   * h1, where an h4 would skip two levels for anyone navigating by headings.
+   */
+  headingAs?: "h4" | "p";
 }
 
 /**
@@ -35,6 +41,7 @@ export function GuardrailAlert({
   alternatives = [],
   onSelect,
   disabled = false,
+  headingAs: Heading = "h4",
 }: GuardrailAlertProps) {
   const { rule, limit, attempted, suggestion, asked_for } = guardrail;
 
@@ -52,7 +59,7 @@ export function GuardrailAlert({
 
       <div className={styles.head}>
         <ShieldIcon size={16} className={styles.shield} />
-        <h4 className={styles.heading}>{HEADING[rule] ?? "Held for review"}</h4>
+        <Heading className={styles.heading}>{HEADING[rule] ?? "Held for review"}</Heading>
       </div>
 
       {asked_for && <p className={styles.subject}>{asked_for}</p>}

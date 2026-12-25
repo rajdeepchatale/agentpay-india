@@ -15,10 +15,10 @@ export interface SareeThumbProps {
  * A saree at small scale: the photograph when there is one, the woven cloth
  * when there is not.
  *
- * Extracted because four surfaces need the same two-layer behaviour — the
- * guardrail alternatives, the consent prompt, the landing replay and the
- * catalog strip — and a photo-with-fallback repeated four times is four places
- * for it to drift. `ProductCard` keeps its own copy: it is a different
+ * Extracted because three surfaces need the same two-layer behaviour — the
+ * guardrail alternatives (in the chat and in the landing hero), the consent
+ * prompt and the catalog strip — and a photo-with-fallback repeated three
+ * times is three places for it to drift. `ProductCard` keeps its own copy: it is a different
  * composition with a kaath band and an initial, not a scaled-down version of
  * this.
  */

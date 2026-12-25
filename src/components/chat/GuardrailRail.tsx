@@ -37,6 +37,10 @@ export function GuardrailRail({
   attempted,
 }: GuardrailRailProps) {
   const [entries, setEntries] = useState<AuditEntry[]>([]);
+  /* True when the last read of the trail failed. Without it, a store that is
+     down reads as "Nothing decided yet, 0 blocked" right beside a refusal the
+     buyer has just seen: false, on the panel that exists to show decisions. */
+  const [unreadable, setUnreadable] = useState(false);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -45,11 +49,18 @@ export function GuardrailRail({
     void (async () => {
       try {
         const res = await fetch(`/api/audit?session_id=${encodeURIComponent(sessionId)}`);
-        if (cancelled || !res.ok) return;
+        if (cancelled) return;
+        if (!res.ok) {
+          setUnreadable(true);
+          return;
+        }
         const data = (await res.json()) as { entries?: AuditEntry[] };
-        if (!cancelled) setEntries(data.entries ?? []);
+        if (cancelled) return;
+        setEntries(data.entries ?? []);
+        setUnreadable(false);
       } catch {
         /* The rail is supporting evidence. It must never take down the chat. */
+        if (!cancelled) setUnreadable(true);
       }
     })();
 
@@ -59,6 +70,8 @@ export function GuardrailRail({
   }, [sessionId, turn]);
 
   const blocked = entries.filter((e) => e.guardrail_status === "blocked").length;
+  /* With nothing read, a count is unknown, not zero. */
+  const unknown = unreadable && entries.length === 0 ? "–" : null;
   /* Never "over" before a limit is set. A first message that trips the default
      cap made the rail draw the overshoot hatch, the cap marker and
      "asked for ₹8,999" beside the words "not set yet" — the panel claiming a
@@ -112,19 +125,20 @@ export function GuardrailRail({
       <section className={styles.counts}>
         <div>
           <p className={styles.countKey}>Decisions</p>
-          <p className={styles.countValue}>{entries.length}</p>
+          <p className={styles.countValue}>{unknown ?? entries.length}</p>
         </div>
         <div data-blocked={blocked > 0}>
           <p className={styles.countKey}>Blocked</p>
-          <p className={styles.countValue}>{blocked}</p>
+          <p className={styles.countValue}>{unknown ?? blocked}</p>
         </div>
       </section>
 
       <div className={styles.feed}>
         {entries.length === 0 ? (
           <p className={styles.idle}>
-            Nothing decided yet. Every search, guardrail check and order appears
-            here as it is written to the audit trail.
+            {unreadable
+              ? "Can't reach the audit trail right now, so decisions don't show here. The limit is still enforced: that happens in code, not in this panel."
+              : "Nothing decided yet. Every search, guardrail check and order appears here as it is written to the audit trail."}
           </p>
         ) : (
           <ul className={styles.list}>

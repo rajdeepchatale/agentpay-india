@@ -76,8 +76,13 @@ export async function getTrail(sessionId: string): Promise<AuditEntry[]> {
     .limit(200);
 
   if (error) {
+    /* An unreachable store must not read as an empty session. Returning []
+       here made the dashboard say "Nothing logged yet" while the database was
+       down: false, and it hid the failure on the one page built to show
+       decisions. The route turns this into a 500, and the viewer says it
+       could not read the trail. */
     console.warn("[audit] read failed:", error.message);
-    return [];
+    throw new Error(`audit read failed: ${error.message}`);
   }
 
   return (data ?? []).map((r) => {

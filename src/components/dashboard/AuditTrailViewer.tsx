@@ -46,6 +46,13 @@ export function AuditTrailViewer() {
     let cancelled = false;
 
     void (async () => {
+      /* The first pass runs before the session id is known (the server
+         snapshot) and marks the trail empty. Without this, that "Nothing
+         logged yet" stayed on screen for the whole request (seconds, when the
+         store is slow or down) before the real answer replaced it. */
+      await Promise.resolve();
+      if (cancelled) return;
+      setLoad({ state: "loading" });
       try {
         const res = await fetch(`/api/audit?session_id=${encodeURIComponent(sessionId)}`);
         if (cancelled) return;
